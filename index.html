@@ -28,6 +28,8 @@ header:after{bottom:-260px;left:-80px;box-shadow:0 0 70px #087bea55}
 .brand-copy p{margin:9px 0 0;color:#c6ddf8;font-size:15px}
 .tagline{position:relative;z-index:1;margin:18px 0 0;color:#d8eaff;font-size:15px}
 .tagline span{display:inline-flex;align-items:center;gap:8px;padding:9px 17px;border-radius:30px;background:#087bea30;border:1px solid #238fff77}
+.contact-whatsapp{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:7px 12px;border-radius:22px;background:#128b50;border:1px solid #42c985;color:#fff;text-decoration:none;font-size:13px;font-weight:700;vertical-align:middle}
+.contact-whatsapp:hover{filter:brightness(1.12)}
 .wrap{max-width:1200px;margin:auto;padding:16px}
 nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
 nav button{background:#0b4e9d}
@@ -50,6 +52,9 @@ label{display:block;color:#d4e5fa;margin-top:8px}
 .admin-actions button{flex:1;padding:9px 5px;font-size:13px}
 .edit-btn{background:#1267b8}
 .delete-btn{background:#a52b36}
+.order-tools{display:flex;gap:5px;margin-top:7px;align-items:center}
+.order-tools input{width:64px;min-width:0;margin:0;padding:8px 5px;text-align:center}
+.order-tools button{flex:1;padding:8px 5px;font-size:12px;background:#087b72}
 .hidden{display:none!important}
 #imagePreview{width:105px;aspect-ratio:3/4;object-fit:contain;background:#050b14;border-radius:8px;margin:8px 0}
 .form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -81,7 +86,10 @@ footer strong{display:block;color:#fff;font-size:22px;letter-spacing:1px;margin-
       <p>متجرك لألعاب البلايستيشن 4</p>
     </div>
   </div>
-  <div class="tagline"><span>🎮 ألعابك المفضلة في مكان واحد&nbsp; • &nbsp;اطلب بسهولة عبر واتساب</span></div>
+  <div class="tagline">
+    <span>🎮 ألعابك المفضلة في مكان واحد&nbsp; • &nbsp;اطلب بسهولة عبر واتساب</span>
+    <a class="contact-whatsapp" href="https://wa.me/9647807163715" target="_blank" rel="noopener">واتساب <span aria-hidden="true">↗</span></a>
+  </div>
 </header>
 
 <main class="wrap">
@@ -190,16 +198,52 @@ auth.onAuthStateChanged(user=>{
 
 db.collection("Games").onSnapshot(snapshot=>{
   games=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-  // الأحدث أولاً؛ الألعاب القديمة التي لا تملك وقت إضافة تظهر بعدها.
-  games.sort((a,b)=>{
-    const ta=a.createdAt?.toMillis?.() || (a.createdAt?.seconds ? a.createdAt.seconds*1000 : 0);
-    const tb=b.createdAt?.toMillis?.() || (b.createdAt?.seconds ? b.createdAt.seconds*1000 : 0);
-    return tb-ta;
-  });
+  // الترتيب اليدوي أولاً، ثم الأحدث للألعاب التي لم يُحدد ترتيبها.
+  sortGames();
   renderGames();
 },error=>{
   document.getElementById("games").textContent="تعذر تحميل الألعاب: "+error.message;
 });
+
+function gameTime(game){
+  return game.createdAt?.toMillis?.() ||
+    (game.createdAt?.seconds ? game.createdAt.seconds*1000 : 0);
+}
+
+function sortGames(){
+  games.sort((a,b)=>{
+    const aHas=Number.isFinite(Number(a.sortOrder)) && a.sortOrder!==null && a.sortOrder!==undefined;
+    const bHas=Number.isFinite(Number(b.sortOrder)) && b.sortOrder!==null && b.sortOrder!==undefined;
+    if(aHas && bHas) return Number(a.sortOrder)-Number(b.sortOrder);
+    if(aHas) return -1;
+    if(bHas) return 1;
+    return gameTime(b)-gameTime(a);
+  });
+}
+
+async function moveGame(gameId, requestedPosition){
+  if(auth.currentUser?.email!==ADMIN)return;
+  const position=Number(requestedPosition);
+  if(!Number.isInteger(position) || position<1 || position>games.length){
+    alert("أدخل رقماً من 1 إلى "+games.length+".");
+    return;
+  }
+  const ordered=[...games];
+  const oldIndex=ordered.findIndex(game=>game.id===gameId);
+  if(oldIndex<0)return;
+  const [selected]=ordered.splice(oldIndex,1);
+  ordered.splice(position-1,0,selected);
+  try{
+    const batch=db.batch();
+    ordered.forEach((game,index)=>{
+      batch.update(db.collection("Games").doc(game.id),{sortOrder:index+1});
+    });
+    await batch.commit();
+    alert("تم تغيير ترتيب اللعبة بنجاح.");
+  }catch(error){
+    alert("تعذر تغيير الترتيب: "+error.message);
+  }
+}
 
 function renderGames(){
   const list=document.getElementById("games");
@@ -256,6 +300,23 @@ function renderGames(){
       del.onclick=()=>deleteGame(g.id);
       actions.append(edit,del);
       card.append(actions);
+
+      const orderTools=document.createElement("div");
+      orderTools.className="order-tools";
+      const orderInput=document.createElement("input");
+      orderInput.type="number";
+      orderInput.min="1";
+      orderInput.max=String(games.length);
+      orderInput.step="1";
+      orderInput.inputMode="numeric";
+      orderInput.placeholder="الموقع";
+      orderInput.setAttribute("aria-label","الموقع الجديد للعبة");
+      const moveBtn=document.createElement("button");
+      moveBtn.type="button";
+      moveBtn.textContent="تغيير الترتيب";
+      moveBtn.onclick=()=>moveGame(g.id,orderInput.value);
+      orderTools.append(orderInput,moveBtn);
+      card.append(orderTools);
     }
     list.append(card);
   });
@@ -364,12 +425,31 @@ async function saveGame(){
       cancelEdit();
       document.getElementById("adminMsg").textContent="تم تعديل اللعبة بنجاح.";
     }else{
-      await db.collection("Games").add({
-        name:name,
-        imageUrl:selectedImage,
-        category:category,
-        createdAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
+      const hasManualOrder=games.some(game=>
+        Number.isFinite(Number(game.sortOrder)) && game.sortOrder!==null && game.sortOrder!==undefined
+      );
+      if(hasManualOrder){
+        const batch=db.batch();
+        [...games].forEach((game,index)=>{
+          batch.update(db.collection("Games").doc(game.id),{sortOrder:index+2});
+        });
+        const newRef=db.collection("Games").doc();
+        batch.set(newRef,{
+          name:name,
+          imageUrl:selectedImage,
+          category:category,
+          sortOrder:1,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await batch.commit();
+      }else{
+        await db.collection("Games").add({
+          name:name,
+          imageUrl:selectedImage,
+          category:category,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
       document.getElementById("gameName").value="";
       document.getElementById("category").value="أخرى";
       document.getElementById("imageFile").value="";
