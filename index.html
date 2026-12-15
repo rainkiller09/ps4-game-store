@@ -68,6 +68,55 @@ footer strong{display:block;color:#fff;font-size:22px;letter-spacing:1px;margin-
 .status{color:#b8d9f7;min-height:22px;font-size:14px}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);background:#0d1d32;border-radius:12px}
 @media(max-width:600px){header{padding:25px 12px}.logo{width:62px;height:62px}.logo svg{width:46px;height:46px}.brand{gap:10px}.brand-copy h1{font-size:25px}.tools{grid-template-columns:1fr;gap:2px}#games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game{padding:8px}.game h3{font-size:14px}}
+
+/* إضافات الواجهة */
+header{background-image:linear-gradient(115deg,#061326ee,#0b2d52e8,#061326ee),radial-gradient(circle at 15% 25%,#138bff33 0 2px,transparent 3px),radial-gradient(circle at 85% 75%,#138bff22 0 3px,transparent 4px)}
+header:before{width:390px;height:390px;opacity:.42;box-shadow:0 0 70px #087bea55, inset 0 0 45px #168cff22}
+header .brand:after{content:"";position:absolute;z-index:-1;inset:-18px 4%;opacity:.12;pointer-events:none;background:
+ radial-gradient(ellipse at 18% 48%,transparent 0 28px,#8dcaff 29px 31px,transparent 32px),
+ radial-gradient(ellipse at 78% 35%,transparent 0 34px,#8dcaff 35px 37px,transparent 38px),
+ linear-gradient(135deg,transparent 38%,#1d8fff 39%,transparent 40%),
+ linear-gradient(45deg,transparent 62%,#1d8fff 63%,transparent 64%);filter:blur(.4px)}
+header:after{width:340px;height:340px;opacity:.30}
+.tagline > span{display:inline-flex}
+.contact-whatsapp span{padding:0;background:transparent;border:0}
+.stats-panel{padding:12px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats-grid div{padding:10px 5px;border-radius:10px;background:#07172b;border:1px solid #1b4774}
+.stats-grid strong{display:block;font-size:23px;color:#55baff}
+.stats-grid span{display:block;font-size:11px;color:#b9cde4;margin-top:4px}
+.store-section{margin:18px 0}
+.mini-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.mini-game{background:#0b1c32;border:1px solid #1c4c7b;border-radius:11px;padding:7px;text-align:center;cursor:pointer}
+.mini-game img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px}
+.mini-game strong{display:block;font-size:12px;margin-top:6px;line-height:1.4}
+.quick-cats{display:flex;gap:7px;overflow:auto;padding:5px 1px 12px;scrollbar-width:thin}
+.quick{white-space:nowrap;padding:8px 13px;background:#102b4a;border:1px solid #235b8f}
+.quick.active{background:#087bea;box-shadow:0 0 12px #087bea66}
+.game{position:relative;overflow:hidden}
+.game:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:14px;background:linear-gradient(145deg,#168cff08,transparent 45%)}
+.game-badge{position:absolute;top:16px;right:16px;z-index:2;background:#087bea;color:white;padding:5px 8px;border-radius:7px;font-size:11px;box-shadow:0 2px 9px #0008}
+.fav-btn{background:#263d5a;padding:7px 10px;margin-top:6px;width:100%;font-size:12px}
+.fav-btn.is-fav{background:#7d315c}
+.admin-select{display:block;text-align:right;font-size:12px;color:#bcd7f5;margin:4px 0}
+.admin-select input{width:auto;margin-left:5px}
+#preview{overflow:auto}
+.preview-content{max-width:560px;width:100%;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;background:#0b1a2e;border:1px solid #28619a;border-radius:15px}
+#preview img{max-width:100%;max-height:65vh;object-fit:contain}
+#preview button#previewOrder{width:min(100%,320px)}
+#floatWA{position:fixed;right:16px;bottom:18px;z-index:10;background:#159b59;color:white;text-decoration:none;padding:12px 16px;border-radius:28px;font-weight:bold;box-shadow:0 5px 20px #0008;border:1px solid #5bd99a}
+#topBtn{bottom:78px}
+.status-error{color:#ffb2b2}
+.loading-line{grid-column:1/-1;text-align:center;padding:24px;color:#a9d5ff}
+@media(max-width:600px){
+ .stats-grid{gap:5px}.stats-grid strong{font-size:19px}.stats-grid span{font-size:10px}
+ .mini-games{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .mini-game{padding:5px}.quick-cats{margin-inline:-3px}
+ .game{padding:7px}.cover{aspect-ratio:3/4}
+ #floatWA{right:10px;bottom:12px;padding:10px 13px;font-size:13px}
+ #topBtn{bottom:66px;left:12px}
+}
+
 </style>
 </head>
 <body>
@@ -113,8 +162,13 @@ footer strong{display:block;color:#fff;font-size:22px;letter-spacing:1px;margin-
       <option value="أخرى">اختر التصنيف</option>
       <option value="رياضة">رياضة</option><option value="مغامرات">مغامرات</option>
       <option value="حرب">حرب</option><option value="سباقات">سباقات</option>
-      <option value="أخرى">أخرى</option>
+      <option value="عالم مفتوح">عالم مفتوح</option><option value="رعب">رعب</option>
+      <option value="قتال">قتال</option><option value="تخفي">تخفي</option>
+      <option value="عائلية">عائلية</option><option value="أخرى">أخرى</option>
     </select>
+    <label><input id="featuredInput" type="checkbox" style="width:auto;margin-left:7px"> إظهار اللعبة ضمن الألعاب المميزة</label>
+    <label for="badgeInput">شارة اللعبة</label>
+    <select id="badgeInput"><option value="">بدون شارة</option><option value="جديدة">جديدة</option><option value="مميزة">مميزة</option><option value="الأكثر طلباً">الأكثر طلباً</option></select>
     <label for="imageFile">اختر صورة الغلاف من الهاتف (اختياري عند التعديل)</label>
     <input id="imageFile" type="file" accept="image/*">
     <img id="imagePreview" class="hidden" alt="معاينة غلاف اللعبة">
@@ -126,14 +180,52 @@ footer strong{display:block;color:#fff;font-size:22px;letter-spacing:1px;margin-
     <p id="adminMsg" class="status"></p>
   </section>
 
+  <section class="panel stats-panel" id="statsPanel">
+    <div class="stats-grid">
+      <div><strong id="statTotal">0</strong><span>إجمالي الألعاب</span></div>
+      <div><strong id="statCategories">0</strong><span>التصنيفات</span></div>
+      <div><strong id="statClicks">0</strong><span>ضغطات واتساب على هذا الجهاز</span></div>
+    </div>
+  </section>
+  <section id="featuredSection" class="store-section hidden">
+    <div class="section-head"><h2>⭐ ألعاب مميزة</h2><span class="count">اختيارات المتجر</span></div>
+    <div id="featuredGames" class="mini-games"></div>
+  </section>
+  <section id="latestSection" class="store-section hidden">
+    <div class="section-head"><h2>🆕 أحدث الإضافات</h2><span class="count">وصلت حديثاً</span></div>
+    <div id="latestGames" class="mini-games"></div>
+  </section>
+  <section id="recentSection" class="store-section hidden">
+    <div class="section-head"><h2>🕘 شاهدتها مؤخراً</h2></div>
+    <div id="recentGames" class="mini-games"></div>
+  </section>
+  <div class="quick-cats" id="quickCats">
+    <button type="button" class="quick active" onclick="setCategory('')">الكل</button>
+    <button type="button" class="quick" onclick="setCategory('رياضة')">رياضة</button>
+    <button type="button" class="quick" onclick="setCategory('مغامرات')">مغامرات</button>
+    <button type="button" class="quick" onclick="setCategory('حرب')">حرب</button>
+    <button type="button" class="quick" onclick="setCategory('سباقات')">سباقات</button>
+    <button type="button" class="quick" onclick="setCategory('عالم مفتوح')">عالم مفتوح</button>
+    <button type="button" class="quick" onclick="setCategory('رعب')">رعب</button>
+    <button type="button" class="quick" onclick="setCategory('قتال')">قتال</button>
+  </div>
   <div class="tools">
     <input id="search" placeholder="ابحث عن لعبة بالاسم..." oninput="renderGames()">
+    <select id="sortMode" onchange="renderGames()"><option value="manual">الترتيب الحالي</option><option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="az">الاسم: أ إلى ي</option><option value="favorites">المفضلة أولاً</option></select>
     <select id="filter" onchange="renderGames()">
       <option value="">كل التصنيفات</option>
-      <option>رياضة</option><option>مغامرات</option><option>حرب</option><option>سباقات</option><option>أخرى</option>
+      <option>رياضة</option><option>مغامرات</option><option>حرب</option><option>سباقات</option>
+      <option>عالم مفتوح</option><option>رعب</option><option>قتال</option><option>تخفي</option><option>عائلية</option><option>أخرى</option>
     </select>
   </div>
 
+  <section id="bulkPanel" class="panel hidden">
+    <h3>إدارة جماعية للألعاب</h3>
+    <p class="status">حدد الألعاب من مربعات الاختيار، ثم طبّق الإجراء.</p>
+    <select id="bulkCategory"><option value="">تغيير التصنيف إلى...</option><option>رياضة</option><option>مغامرات</option><option>حرب</option><option>سباقات</option><option>عالم مفتوح</option><option>رعب</option><option>قتال</option><option>تخفي</option><option>عائلية</option><option>أخرى</option></select>
+    <div class="form-actions"><button type="button" onclick="bulkSetCategory()">تطبيق التصنيف</button><button type="button" class="secondary" onclick="bulkSetFeatured(true)">تمييز المحدد</button><button type="button" class="secondary" onclick="bulkSetFeatured(false)">إلغاء التمييز</button><button type="button" class="delete-btn" onclick="bulkDelete()">حذف المحدد</button></div>
+    <p id="bulkMsg" class="status"></p>
+  </section>
   <div class="section-head">
     <h2>🎮 قائمة الألعاب</h2>
     <span class="count" id="gameCount">عدد الألعاب: 0</span>
@@ -143,13 +235,18 @@ footer strong{display:block;color:#fff;font-size:22px;letter-spacing:1px;margin-
 
 <div id="preview" class="hidden" onclick="closePreview()">
   <button type="button">إغلاق ✕</button>
-  <img id="largeImage" onclick="event.stopPropagation()" alt="صورة غلاف اللعبة">
+  <div class="preview-content" onclick="event.stopPropagation()">
+    <img id="largeImage" alt="صورة غلاف اللعبة">
+    <h3 id="previewTitle"></h3>
+    <button id="previewOrder" class="whatsapp" type="button">اطلب هذه اللعبة عبر واتساب</button>
+  </div>
 </div>
 
 <footer>
   <strong>MUSTAFA PS4 STORE ©</strong>
   ألعابك المفضلة في مكان واحد
 </footer>
+<a id="floatWA" href="https://wa.me/9647807163715" target="_blank" rel="noopener" aria-label="تواصل معنا عبر واتساب">واتساب</a>
 <button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="العودة للأعلى">↑</button>
 
 <script>
@@ -172,6 +269,42 @@ let games = [];
 let selectedImage = "";
 let editingGameId = null;
 let editingOriginalImage = "";
+let previewGameId = null;
+const FAVORITES_KEY = "mustafa_ps4_favorites";
+const RECENT_KEY = "mustafa_ps4_recent";
+const CLICK_KEY = "mustafa_ps4_wa_clicks";
+function readLocal(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+function favoriteIds(){return readLocal(FAVORITES_KEY)}
+function isFavorite(id){return favoriteIds().includes(id)}
+function toggleFavorite(id){
+  const ids=favoriteIds(); const next=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];
+  writeLocal(FAVORITES_KEY,next); renderGames();
+}
+function trackWhatsApp(){try{localStorage.setItem(CLICK_KEY,String(Number(localStorage.getItem(CLICK_KEY)||0)+1))}catch(e){}}
+function sendGameWhatsApp(gameId){
+  const index=games.findIndex(g=>g.id===gameId); if(index<0)return;
+  const g=games[index]; const number=String(index+1).padStart(3,"0");
+  trackWhatsApp();
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("أرغب بطلب اللعبة رقم "+number+" - "+(g.name||"")),"_blank","noopener");
+}
+function setCategory(value){
+  document.getElementById("filter").value=value;
+  document.querySelectorAll(".quick").forEach(b=>b.classList.toggle("active",(value===""&&b.textContent==="الكل")||b.textContent===value));
+  renderGames();
+}
+function rememberRecent(id){
+  const ids=readLocal(RECENT_KEY).filter(x=>x!==id); ids.unshift(id); writeLocal(RECENT_KEY,ids.slice(0,8));
+}
+function openGamePreview(id){
+  const g=games.find(x=>x.id===id); if(!g)return;
+  previewGameId=id; rememberRecent(id);
+  document.getElementById("largeImage").src=g.imageUrl||"";
+  document.getElementById("previewTitle").textContent=g.name||"";
+  document.getElementById("previewOrder").onclick=()=>sendGameWhatsApp(id);
+  document.getElementById("preview").classList.remove("hidden");
+  renderExtras();
+}
 
 function showLogin(){
   document.getElementById("login").classList.toggle("hidden");
@@ -202,7 +335,7 @@ db.collection("Games").onSnapshot(snapshot=>{
   sortGames();
   renderGames();
 },error=>{
-  document.getElementById("games").textContent="تعذر تحميل الألعاب: "+error.message;
+  document.getElementById("games").innerHTML='<div class="empty status-error">تعذر تحميل الألعاب. تحقق من الاتصال ثم أعد تحميل الصفحة.</div>';
 });
 
 function gameTime(game){
@@ -245,81 +378,98 @@ async function moveGame(gameId, requestedPosition){
   }
 }
 
+function renderExtras(){
+  const featured=games.filter(g=>g.featured===true).slice(0,10);
+  const latest=[...games].sort((a,b)=>gameTime(b)-gameTime(a)).slice(0,8);
+  const recent=readLocal(RECENT_KEY).map(id=>games.find(g=>g.id===id)).filter(Boolean).slice(0,8);
+  const fill=(id,items)=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.innerHTML="";
+    items.forEach(g=>{
+      const card=document.createElement("div"); card.className="mini-game";
+      const img=document.createElement("img"); img.src=g.imageUrl||""; img.alt=g.name||"";
+      const name=document.createElement("strong"); name.textContent=g.name||"لعبة";
+      card.append(img,name); card.onclick=()=>openGamePreview(g.id); el.append(card);
+    });
+  };
+  fill("featuredGames",featured); fill("latestGames",latest); fill("recentGames",recent);
+  document.getElementById("featuredSection").classList.toggle("hidden",!featured.length);
+  document.getElementById("latestSection").classList.toggle("hidden",!latest.length);
+  document.getElementById("recentSection").classList.toggle("hidden",!recent.length);
+  document.getElementById("statTotal").textContent=games.length;
+  document.getElementById("statCategories").textContent=new Set(games.map(g=>g.category||"أخرى")).size;
+  let clickCount="0";try{clickCount=localStorage.getItem(CLICK_KEY)||"0"}catch(e){}document.getElementById("statClicks").textContent=clickCount;
+  document.getElementById("bulkPanel").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
+}
 function renderGames(){
   const list=document.getElementById("games");
   const q=document.getElementById("search").value.trim().toLowerCase();
   const cat=document.getElementById("filter").value;
+  const mode=document.getElementById("sortMode")?.value||"manual";
   list.innerHTML="";
   document.getElementById("gameCount").textContent="عدد الألعاب: "+games.length;
-
-  const filtered=games.map((g,index)=>({game:g,number:String(index+1).padStart(3,"0")}))
+  renderExtras();
+  let ordered=[...games];
+  if(mode==="newest") ordered.sort((a,b)=>gameTime(b)-gameTime(a));
+  if(mode==="oldest") ordered.sort((a,b)=>gameTime(a)-gameTime(b));
+  if(mode==="az") ordered.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
+  if(mode==="favorites") ordered.sort((a,b)=>Number(isFavorite(b.id))-Number(isFavorite(a.id)));
+  const filtered=ordered.map(g=>({game:g,number:String(games.findIndex(x=>x.id===g.id)+1).padStart(3,"0")}))
     .filter(item=>{
       const g=item.game;
       return ((g.name||"").toLowerCase().includes(q) || item.number.includes(q)) &&
         (!cat || (g.category||"أخرى")===cat);
     });
-
   if(!filtered.length){
-    list.innerHTML='<div class="empty">لا توجد ألعاب مطابقة.</div>';
-    return;
+    list.innerHTML='<div class="empty">لا توجد ألعاب مطابقة لبحثك. جرّب كلمة أو تصنيفاً آخر.</div>'; return;
   }
-
   filtered.forEach(item=>{
-    const g=item.game;
-    const number=item.number; // رقم داخلي مخفي عن الزبون ويُرسل ضمن رسالة واتساب
-    const card=document.createElement("article");
-    card.className="game";
-    const img=document.createElement("img");
-    img.className="cover";
-    img.src=g.imageUrl||"";
-    img.alt=g.name||"غلاف لعبة";
-    img.loading="lazy";
-    img.onclick=()=>openPreview(g.imageUrl);
-    const title=document.createElement("h3");
-    title.textContent=g.name||"لعبة";
-    const wa=document.createElement("button");
-    wa.className="whatsapp";
-    wa.innerHTML='<span>إرسال عبر واتساب</span><span aria-hidden="true">●</span>';
-    wa.onclick=()=>window.open(
-      "https://wa.me/"+WA+"?text="+encodeURIComponent(
-        "أرغب بطلب اللعبة رقم "+number+" - "+(g.name||"")
-      ),"_blank","noopener"
-    );
-    card.append(img,title,wa);
-
+    const g=item.game, number=item.number;
+    const card=document.createElement("article"); card.className="game";
+    if(g.badge){const badge=document.createElement("span");badge.className="game-badge";badge.textContent=g.badge;card.append(badge);}
+    const img=document.createElement("img"); img.className="cover"; img.src=g.imageUrl||""; img.alt=g.name||"غلاف لعبة"; img.loading="lazy";
+    img.onclick=()=>openGamePreview(g.id);
+    const title=document.createElement("h3"); title.textContent=g.name||"لعبة";
+    const wa=document.createElement("button"); wa.className="whatsapp"; wa.innerHTML='<span>إرسال عبر واتساب</span><span aria-hidden="true">●</span>';
+    wa.onclick=()=>sendGameWhatsApp(g.id);
+    const fav=document.createElement("button"); fav.className="fav-btn"+(isFavorite(g.id)?" is-fav":""); fav.textContent=isFavorite(g.id)?"♥ ضمن المفضلة":"♡ أضف للمفضلة"; fav.onclick=()=>toggleFavorite(g.id);
+    card.append(img,title,wa,fav);
     if(auth.currentUser?.email===ADMIN){
-      const actions=document.createElement("div");
-      actions.className="admin-actions";
-      const edit=document.createElement("button");
-      edit.className="edit-btn";
-      edit.textContent="تعديل";
-      edit.onclick=()=>startEdit(g);
-      const del=document.createElement("button");
-      del.className="delete-btn";
-      del.textContent="حذف";
-      del.onclick=()=>deleteGame(g.id);
-      actions.append(edit,del);
-      card.append(actions);
-
-      const orderTools=document.createElement("div");
-      orderTools.className="order-tools";
-      const orderInput=document.createElement("input");
-      orderInput.type="number";
-      orderInput.min="1";
-      orderInput.max=String(games.length);
-      orderInput.step="1";
-      orderInput.inputMode="numeric";
-      orderInput.placeholder="الموقع";
-      orderInput.setAttribute("aria-label","الموقع الجديد للعبة");
-      const moveBtn=document.createElement("button");
-      moveBtn.type="button";
-      moveBtn.textContent="تغيير الترتيب";
-      moveBtn.onclick=()=>moveGame(g.id,orderInput.value);
-      orderTools.append(orderInput,moveBtn);
-      card.append(orderTools);
+      const choose=document.createElement("label"); choose.className="admin-select";
+      const check=document.createElement("input"); check.type="checkbox"; check.className="bulk-check"; check.value=g.id;
+      choose.append(check,document.createTextNode("تحديد للإدارة الجماعية")); card.append(choose);
+      const actions=document.createElement("div"); actions.className="admin-actions";
+      const edit=document.createElement("button"); edit.className="edit-btn"; edit.textContent="تعديل"; edit.onclick=()=>startEdit(g);
+      const del=document.createElement("button"); del.className="delete-btn"; del.textContent="حذف"; del.onclick=()=>deleteGame(g.id);
+      actions.append(edit,del); card.append(actions);
+      const orderTools=document.createElement("div"); orderTools.className="order-tools";
+      const orderInput=document.createElement("input"); orderInput.type="number"; orderInput.min="1"; orderInput.max=String(games.length); orderInput.step="1"; orderInput.inputMode="numeric"; orderInput.placeholder="الموقع";
+      const moveBtn=document.createElement("button"); moveBtn.type="button"; moveBtn.textContent="تغيير الترتيب"; moveBtn.onclick=()=>moveGame(g.id,orderInput.value);
+      orderTools.append(orderInput,moveBtn); card.append(orderTools);
     }
     list.append(card);
   });
+}
+async function bulkSetCategory(){
+  const category=document.getElementById("bulkCategory").value, ids=selectedBulkIds();
+  if(!category||!ids.length){document.getElementById("bulkMsg").textContent="حدد ألعاباً واختر تصنيفاً.";return;}
+  try{for(let i=0;i<ids.length;i+=400){const batch=db.batch();ids.slice(i,i+400).forEach(id=>batch.update(db.collection("Games").doc(id),{category}));await batch.commit();}
+    document.getElementById("bulkMsg").textContent="تم تحديث التصنيف للألعاب المحددة.";
+  }catch(e){document.getElementById("bulkMsg").textContent="تعذر التحديث: "+e.message;}
+}
+function selectedBulkIds(){return [...document.querySelectorAll(".bulk-check:checked")].map(x=>x.value)}
+async function bulkSetFeatured(value){
+  const ids=selectedBulkIds(); if(!ids.length){document.getElementById("bulkMsg").textContent="حدد لعبة واحدة على الأقل.";return;}
+  try{for(let i=0;i<ids.length;i+=400){const batch=db.batch();ids.slice(i,i+400).forEach(id=>batch.update(db.collection("Games").doc(id),{featured:value}));await batch.commit();}
+    document.getElementById("bulkMsg").textContent="تم تحديث الألعاب المحددة.";
+  }catch(e){document.getElementById("bulkMsg").textContent="تعذر التحديث: "+e.message;}
+}
+async function bulkDelete(){
+  const ids=selectedBulkIds(); if(!ids.length){document.getElementById("bulkMsg").textContent="حدد ألعاباً للحذف.";return;}
+  if(!confirm("تأكيد حذف "+ids.length+" لعبة؟ لا يمكن التراجع عن الحذف."))return;
+  try{for(let i=0;i<ids.length;i+=400){const batch=db.batch();ids.slice(i,i+400).forEach(id=>batch.delete(db.collection("Games").doc(id)));await batch.commit();}
+    document.getElementById("bulkMsg").textContent="تم حذف الألعاب المحددة.";
+  }catch(e){document.getElementById("bulkMsg").textContent="تعذر الحذف: "+e.message;}
 }
 
 function openPreview(src){
@@ -327,7 +477,8 @@ function openPreview(src){
   document.getElementById("largeImage").src=src;
   document.getElementById("preview").classList.remove("hidden");
 }
-function closePreview(){document.getElementById("preview").classList.add("hidden");}
+function closePreview(){document.getElementById("preview").classList.add("hidden");previewGameId=null;}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePreview();});
 
 document.getElementById("imageFile").addEventListener("change",async e=>{
   const file=e.target.files[0];
@@ -411,6 +562,8 @@ async function saveGame(){
   const msg=document.getElementById("adminMsg");
   const name=document.getElementById("gameName").value.trim();
   const category=document.getElementById("category").value;
+  const featured=document.getElementById("featuredInput").checked;
+  const badge=document.getElementById("badgeInput").value;
   if(auth.currentUser?.email!==ADMIN){msg.textContent="غير مصرح لك.";return;}
   if(!name){msg.textContent="اكتب اسم اللعبة.";return;}
   if(!editingGameId && !selectedImage){msg.textContent="اختر صورة للعبة الجديدة.";return;}
@@ -418,7 +571,7 @@ async function saveGame(){
   document.getElementById("saveBtn").disabled=true;
   try{
     if(editingGameId){
-      const updateData={name:name,category:category};
+      const updateData={name:name,category:category,featured:featured,badge:badge};
       if(selectedImage) updateData.imageUrl=selectedImage;
       await db.collection("Games").doc(editingGameId).update(updateData);
       msg.textContent="تم تعديل اللعبة بنجاح.";
@@ -438,6 +591,8 @@ async function saveGame(){
           name:name,
           imageUrl:selectedImage,
           category:category,
+          featured:featured,
+          badge:badge,
           sortOrder:1,
           createdAt:firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -447,6 +602,8 @@ async function saveGame(){
           name:name,
           imageUrl:selectedImage,
           category:category,
+          featured:featured,
+          badge:badge,
           createdAt:firebase.firestore.FieldValue.serverTimestamp()
         });
       }
