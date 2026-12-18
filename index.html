@@ -224,6 +224,7 @@ body{background-color:#020817;background-image:linear-gradient(180deg,#02081735 
 .game{padding:9px!important;border:2px solid #087bea!important;border-radius:17px!important;background:linear-gradient(160deg,#061a38ed,#020b1cf5)!important;box-shadow:0 0 12px #087bff55,0 8px 20px #0009!important}
 .cover{aspect-ratio:1.28/1!important;object-fit:cover!important;border-radius:10px!important;background:#020817!important}
 .game h3{font-size:17px!important;min-height:26px!important;margin:8px 2px!important}
+.game-price{margin:7px 0 2px;color:#65bdff;font-weight:900;font-size:15px;text-shadow:0 0 8px #087bff55}
 .whatsapp{background:linear-gradient(180deg,#087bea,#063aab)!important;border:1px solid #3dbaff!important;border-radius:10px!important;padding:11px!important;box-shadow:0 0 10px #087bff55}
 .section-head h2{color:#fff;text-shadow:0 0 10px #087bff}
 footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18px}
@@ -259,6 +260,13 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
 }
 @media(max-width:380px){.brand-copy h1{font-size:14px}.admin-label{display:none}.store-toolbar .toolbar-link{padding:6px 6px}}
 
+
+.admin-ranking{display:grid;gap:7px;margin:8px 0 14px}
+.admin-ranking div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;background:#07172b;border:1px solid #1b4774;color:#dcecff}
+.qr-large-overlay{position:fixed;inset:0;background:#000d;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px}
+.qr-large-card{background:#fff;padding:16px;border-radius:16px;max-width:90vw;text-align:center;color:#071326}
+.qr-large-card #largeQr img,.qr-large-card #largeQr canvas{width:min(78vw,340px)!important;height:min(78vw,340px)!important;display:block}
+.qr-large-card button{margin-top:12px}
 </style>
 </head>
 <body>
@@ -274,7 +282,7 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
         <p>Play More ... Enjoy More</p>
       </div>
     </div>
-    <div class="access-tile qr-tile" title="امسح لزيارة المتجر"><div id="storeQr" class="qr-code" aria-label="رمز QR للمتجر"></div></div>
+    <button type="button" class="access-tile qr-tile" title="اضغط لتكبير رمز QR" onclick="openLargeQR()"><div id="storeQr" class="qr-code" aria-label="رمز QR للمتجر"></div></button>
   </div>
   <nav class="store-toolbar" aria-label="أدوات المتجر">
     <div class="view-switch"><button type="button" class="toolbar-icon active" onclick="setGridView()" aria-label="عرض شبكي">▦</button><button type="button" class="toolbar-icon" onclick="toggleViewMode()" aria-label="عرض مصغر">☷</button></div>
@@ -325,7 +333,7 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
     <p id="adminMsg" class="status"></p>
   </section>
 
-  <section class="panel stats-panel" id="statsPanel">
+  <section class="panel stats-panel hidden" id="statsPanel">
     <div class="stats-grid">
       <div><strong id="statTotal">0</strong><span>إجمالي الألعاب</span></div>
       <div><strong id="statCategories">0</strong><span>التصنيفات</span></div>
@@ -419,6 +427,62 @@ const RECENT_KEY = "mustafa_ps4_recent";
 const CLICK_KEY = "mustafa_ps4_wa_clicks";
 function readLocal(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}}
 function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+const EVENTS = "StoreEvents";
+let eventsCache = [];
+let eventsLoaded = false;
+let eventsUnsubscribe = null;
+function recordStoreEvent(type, gameId=""){
+  try{
+    const payload={type:type,gameId:String(gameId||""),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+    db.collection(EVENTS).add(payload).catch(err=>console.warn("تعذر تسجيل الإحصائية",err));
+  }catch(e){console.warn(e);}
+}
+function startVisitCounter(){
+  // كل تحميل/دخول جديد للصفحة يُسجل كزيارة مستقلة.
+  recordStoreEvent("visit");
+}
+function loadAdminAnalytics(){
+  if(auth.currentUser?.email!==ADMIN)return;
+  if(eventsUnsubscribe)return;
+  eventsUnsubscribe=db.collection(EVENTS).orderBy("createdAt","desc").onSnapshot(snapshot=>{
+    eventsCache=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+    eventsLoaded=true;
+    renderAdminAnalytics();
+  },err=>console.warn("تعذر تحميل الإحصائيات",err));
+}
+function renderAdminAnalytics(){
+  if(auth.currentUser?.email!==ADMIN)return;
+  const now=Date.now(), day=86400000;
+  const timeOf=e=>e.createdAt?.toMillis?.() || (e.createdAt?.seconds?e.createdAt.seconds*1000:0);
+  const visits=eventsCache.filter(e=>e.type==="visit");
+  const views=eventsCache.filter(e=>e.type==="view");
+  const orders=eventsCache.filter(e=>e.type==="order");
+  const countSince=(arr,ms)=>arr.filter(e=>timeOf(e)>=now-ms).length;
+  const put=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=String(val);};
+  put("visitTotal",visits.length);put("visitToday",countSince(visits,day));put("visitWeek",countSince(visits,7*day));put("visitMonth",countSince(visits,30*day));
+  put("viewTotal",views.length);put("orderTotal",orders.length);
+  const rank=(arr,id)=>{
+    const counts={};arr.forEach(e=>{if(e.gameId)counts[e.gameId]=(counts[e.gameId]||0)+1;});
+    const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const el=document.getElementById(id);if(!el)return;el.innerHTML="";
+    if(!sorted.length){el.textContent="لا توجد بيانات بعد.";return;}
+    sorted.forEach(([gid,n])=>{const g=games.find(x=>x.id===gid);const row=document.createElement("div");const name=document.createElement("span");name.textContent=g?.name||"لعبة محذوفة";const val=document.createElement("strong");val.textContent=n;row.append(name,val);el.append(row);});
+  };
+  rank(views,"topViewed");rank(orders,"topOrdered");
+  const latest=[...games].sort((a,b)=>gameTime(b)-gameTime(a)).slice(0,5);
+  const el=document.getElementById("adminLatest");el.innerHTML="";
+  if(!latest.length)el.textContent="لا توجد ألعاب بعد.";
+  latest.forEach(g=>{const row=document.createElement("div");const name=document.createElement("span");name.textContent=g.name||"لعبة";const date=document.createElement("strong");date.textContent=new Date(gameTime(g)||Date.now()).toLocaleDateString("ar-IQ");row.append(name,date);el.append(row);});
+}
+function exportGamesCSV(){
+  if(auth.currentUser?.email!==ADMIN)return;
+  const rows=[["التسلسل","اسم اللعبة","التصنيف","مميزة","تاريخ الإضافة"]];
+  games.forEach((g,i)=>rows.push([String(i+1).padStart(3,"0"),g.name||"",g.category||"",g.featured?"نعم":"لا",gameTime(g)?new Date(gameTime(g)).toLocaleDateString("en-CA"):""]));
+  const csv="\\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mustafa-ps4-games.csv";a.click();URL.revokeObjectURL(url);
+}
+
 function favoriteIds(){return readLocal(FAVORITES_KEY)}
 function isFavorite(id){return favoriteIds().includes(id)}
 function toggleFavorite(id){
@@ -442,10 +506,11 @@ function rememberRecent(id){
 }
 function openGamePreview(id){
   const g=games.find(x=>x.id===id); if(!g)return;
-  previewGameId=id; rememberRecent(id);
+  previewGameId=id; rememberRecent(id); recordStoreEvent("view",id);
   document.getElementById("largeImage").src=g.imageUrl||"";
   document.getElementById("previewTitle").textContent=g.name||"";
   document.getElementById("previewOrder").onclick=()=>sendGameWhatsApp(id);
+  document.getElementById("previewOrder").textContent="اطلب هذه اللعبة عبر واتساب — 2,000 دينار";
   document.getElementById("preview").classList.remove("hidden");
   renderExtras();
 }
@@ -463,6 +528,15 @@ function initStoreQR(){
   new QRCode(box,{text:STORE_URL,width:72,height:72,colorDark:"#071326",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
   box.dataset.ready="1";
 }
+function openLargeQR(){
+  const overlay=document.getElementById("qrLargeOverlay");
+  const box=document.getElementById("largeQr");
+  box.innerHTML="";
+  if(typeof QRCode!=="undefined") new QRCode(box,{text:STORE_URL,width:340,height:340,colorDark:"#071326",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  overlay.classList.remove("hidden");
+}
+function closeLargeQR(){document.getElementById("qrLargeOverlay").classList.add("hidden");}
+
 async function copyStoreLink(){
   const msg=document.getElementById("shareMsg");
   try{await navigator.clipboard.writeText(STORE_URL);msg.textContent="تم نسخ رابط المتجر";}
@@ -499,11 +573,14 @@ async function login(){
     msg.textContent="تم تسجيل الدخول.";
   }catch(e){msg.textContent="تعذر الدخول: "+e.message;}
 }
-async function logout(){await auth.signOut();}
+async function logout(){if(eventsUnsubscribe){eventsUnsubscribe();eventsUnsubscribe=null;}await auth.signOut();}
 
 auth.onAuthStateChanged(user=>{
   const isAdmin=!!user && user.email===ADMIN;
   document.getElementById("admin").classList.toggle("hidden",!isAdmin);
+  document.getElementById("statsPanel").classList.toggle("hidden",!isAdmin);
+  document.getElementById("adminAnalytics").classList.toggle("hidden",!isAdmin);
+  if(isAdmin)loadAdminAnalytics();
   document.getElementById("logoutBtn").classList.toggle("hidden",!isAdmin);
   if(!isAdmin) document.getElementById("login").classList.add("hidden");
   renderGames();
@@ -580,6 +657,9 @@ function renderExtras(){
   document.getElementById("statCategories").textContent=new Set(games.map(g=>g.category||"أخرى")).size;
   let clickCount="0";try{clickCount=localStorage.getItem(CLICK_KEY)||"0"}catch(e){}document.getElementById("statClicks").textContent=clickCount;
   document.getElementById("bulkPanel").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
+  document.getElementById("statsPanel").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
+  document.getElementById("adminAnalytics").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
+  if(eventsLoaded)renderAdminAnalytics();
 }
 function renderGames(){
   const list=document.getElementById("games");
@@ -588,6 +668,7 @@ function renderGames(){
   const mode=document.getElementById("sortMode")?.value||"manual";
   list.innerHTML="";
   document.getElementById("gameCount").textContent="عدد الألعاب: "+games.length;
+  document.getElementById("gameCount").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
   renderExtras();
   let ordered=[...games];
   if(mode==="newest") ordered.sort((a,b)=>gameTime(b)-gameTime(a));
@@ -613,8 +694,10 @@ function renderGames(){
     const wa=document.createElement("button"); wa.className="whatsapp"; wa.innerHTML='<span>إرسال عبر واتساب</span><span aria-hidden="true">●</span>';
     wa.onclick=()=>sendGameWhatsApp(g.id);
     const fav=document.createElement("button"); fav.className="fav-btn"+(isFavorite(g.id)?" is-fav":""); fav.textContent=isFavorite(g.id)?"♥ ضمن المفضلة":"♡ أضف للمفضلة"; fav.onclick=()=>toggleFavorite(g.id);
-    card.append(img,title,wa,fav);
+    const price=document.createElement("div");price.className="game-price";price.textContent="سعر تنزيل اللعبة: 2,000 دينار";
+    card.append(img,title,wa,price,fav);
     if(auth.currentUser?.email===ADMIN){
+      const seq=document.createElement("div");seq.className="admin-sequence";seq.style.cssText="color:#79c7ff;font-size:12px;font-weight:800;margin:5px 0";seq.textContent="التسلسل الإداري: "+number;card.append(seq);
       const choose=document.createElement("label"); choose.className="admin-select";
       const check=document.createElement("input"); check.type="checkbox"; check.className="bulk-check"; check.value=g.id;
       choose.append(check,document.createTextNode("تحديد للإدارة الجماعية")); card.append(choose);
