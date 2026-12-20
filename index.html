@@ -340,21 +340,6 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
       <div><strong id="statClicks">0</strong><span>طلبات واتساب التي بدأت من هذا الجهاز</span></div>
     </div>
   </section>
-  <section id="adminAnalytics" class="panel hidden">
-    <h3>إحصائيات المتجر للإدارة</h3>
-    <div class="stats-grid">
-      <div><strong id="visitTotal">0</strong><span>كل الزيارات</span></div>
-      <div><strong id="visitToday">0</strong><span>زيارات اليوم</span></div>
-      <div><strong id="visitWeek">0</strong><span>آخر 7 أيام</span></div>
-      <div><strong id="visitMonth">0</strong><span>آخر 30 يوماً</span></div>
-      <div><strong id="viewTotal">0</strong><span>مشاهدات الألعاب</span></div>
-      <div><strong id="orderTotal">0</strong><span>ضغطات طلب واتساب</span></div>
-    </div>
-    <h3>الأكثر مشاهدة</h3><div id="topViewed" class="admin-ranking">لا توجد بيانات بعد.</div>
-    <h3>الأكثر ضغطاً على واتساب</h3><div id="topOrdered" class="admin-ranking">لا توجد بيانات بعد.</div>
-    <h3>أحدث الألعاب</h3><div id="adminLatest" class="admin-ranking">لا توجد ألعاب بعد.</div>
-    <button type="button" onclick="exportGamesCSV()">تصدير قائمة الألعاب Excel / CSV</button>
-  </section>
   <section id="featuredSection" class="store-section hidden">
     <div class="section-head"><h2>⭐ ألعاب مميزة</h2><span class="count">اختيارات المتجر</span></div>
     <div id="featuredGames" class="mini-games"></div>
@@ -398,14 +383,6 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
   </div>
   <div id="games"><div class="empty">جارٍ تحميل الألعاب...</div></div>
 </main>
-
-<div id="qrLargeOverlay" class="qr-large-overlay hidden" onclick="closeLargeQR()">
-  <div class="qr-large-card" onclick="event.stopPropagation()">
-    <h3>امسح الرمز لزيارة المتجر</h3>
-    <div id="largeQr"></div>
-    <button type="button" onclick="closeLargeQR()">إغلاق</button>
-  </div>
-</div>
 
 <div id="preview" class="hidden" onclick="closePreview()">
   <button type="button">إغلاق ✕</button>
@@ -464,6 +441,9 @@ function startVisitCounter(){
   // كل تحميل/دخول جديد للصفحة يُسجل كزيارة مستقلة.
   recordStoreEvent("visit");
 }
+// تسجيل زيارة واحدة مع كل تحميل جديد لصفحة المتجر.
+startVisitCounter();
+
 function loadAdminAnalytics(){
   if(auth.currentUser?.email!==ADMIN)return;
   if(eventsUnsubscribe)return;
