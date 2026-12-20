@@ -473,9 +473,11 @@ function renderAdminAnalytics(){
   };
   rank(views,"topViewed");rank(orders,"topOrdered");
   const latest=[...games].sort((a,b)=>gameTime(b)-gameTime(a)).slice(0,5);
-  const el=document.getElementById("adminLatest");el.innerHTML="";
-  if(!latest.length)el.textContent="لا توجد ألعاب بعد.";
-  latest.forEach(g=>{const row=document.createElement("div");const name=document.createElement("span");name.textContent=g.name||"لعبة";const date=document.createElement("strong");date.textContent=new Date(gameTime(g)||Date.now()).toLocaleDateString("ar-IQ");row.append(name,date);el.append(row);});
+  const el=document.getElementById("adminLatest");
+  if(el){el.innerHTML="";
+    if(!latest.length)el.textContent="لا توجد ألعاب بعد.";
+    latest.forEach(g=>{const row=document.createElement("div");const name=document.createElement("span");name.textContent=g.name||"لعبة";const date=document.createElement("strong");date.textContent=new Date(gameTime(g)||Date.now()).toLocaleDateString("ar-IQ");row.append(name,date);el.append(row);});
+  }
 }
 function exportGamesCSV(){
   if(auth.currentUser?.email!==ADMIN)return;
@@ -582,7 +584,8 @@ auth.onAuthStateChanged(user=>{
   const isAdmin=!!user && user.email===ADMIN;
   document.getElementById("admin").classList.toggle("hidden",!isAdmin);
   document.getElementById("statsPanel").classList.toggle("hidden",!isAdmin);
-  document.getElementById("adminAnalytics").classList.toggle("hidden",!isAdmin);
+  const analyticsPanel=document.getElementById("adminAnalytics");
+  if(analyticsPanel) analyticsPanel.classList.toggle("hidden",!isAdmin);
   if(isAdmin)loadAdminAnalytics();
   document.getElementById("logoutBtn").classList.toggle("hidden",!isAdmin);
   if(!isAdmin) document.getElementById("login").classList.add("hidden");
@@ -661,7 +664,8 @@ function renderExtras(){
   let clickCount="0";try{clickCount=localStorage.getItem(CLICK_KEY)||"0"}catch(e){}document.getElementById("statClicks").textContent=clickCount;
   document.getElementById("bulkPanel").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
   document.getElementById("statsPanel").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
-  document.getElementById("adminAnalytics").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
+  const analyticsPanel=document.getElementById("adminAnalytics");
+  if(analyticsPanel) analyticsPanel.classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
   if(eventsLoaded)renderAdminAnalytics();
 }
 function renderGames(){
