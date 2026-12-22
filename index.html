@@ -276,19 +276,21 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
 .game-tag{display:inline-block;padding:3px 8px;border-radius:14px;background:#0b3154;border:1px solid #1763a0;color:#bfe2ff;font-size:10px;font-weight:700}
 
 
-/* تحسينات التحميل ومعالجة الأعطال */
-#startupNotice{position:fixed;inset:auto 12px 12px 12px;z-index:9999;display:none;padding:12px 14px;border:1px solid #258ee8;border-radius:12px;background:#061a35;color:#fff;text-align:center;box-shadow:0 8px 28px #0009}
-#startupNotice button{margin:8px 4px 0;padding:8px 14px;border-radius:9px;background:#087bea;color:#fff;border:1px solid #55baff;font-weight:800}
-#games .empty{min-height:90px;display:flex;align-items:center;justify-content:center}
-.themes-section{margin:22px 0;padding:14px;border:1px solid #147fe2;border-radius:16px;background:#06152bc9}
-.themes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.theme-card{padding:9px;border:1px solid #168fff;border-radius:13px;background:linear-gradient(160deg,#061a38ed,#020b1cf5);text-align:center}
-.theme-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;background:#020817;cursor:zoom-in}
-.theme-card h3{margin:8px 0;color:#fff;font-size:15px}
-.theme-free{display:inline-block;color:#8fffc0;background:#07552d;padding:4px 12px;border-radius:16px;font-weight:900;font-size:12px}
-.theme-admin-actions{display:flex;gap:6px;margin-top:8px}
-.theme-admin-actions button{flex:1;font-size:12px;padding:7px}
-@media(max-width:760px){.themes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+/* قسم الثيمات المستقل */
+#themesPage{display:none}
+body.themes-mode .hero-brand{display:none!important}
+body.themes-mode main.wrap > :not(#themesPage){display:none!important}
+body.themes-mode #themesPage{display:block!important}
+body.themes-mode .store-toolbar > :not(#themesButton){display:none!important}
+body.themes-mode .store-toolbar{justify-content:center}
+#themesPage .themes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:16px}
+#themesPage .theme-card{background:linear-gradient(160deg,#061a38ed,#020b1cf5);border:2px solid #087bea;border-radius:15px;padding:10px;text-align:center;box-shadow:0 0 12px #087bff55}
+#themesPage .theme-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#020817}
+#themesPage .theme-card h3{margin:9px 0;color:#fff}
+#themesPage .theme-price{color:#65bdff;font-weight:900;margin:6px}
+#themesPage .theme-admin{margin-top:24px}
+@media(max-width:760px){#themesPage .themes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
 </style>
 </head>
 <body>
@@ -311,9 +313,9 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
     <div class="toolbar-search"><span>⌕</span><input id="search" placeholder="البحث عن لعبة..." oninput="renderGames()"></div>
     <button type="button" class="toolbar-link" onclick="document.getElementById('featuredSection').scrollIntoView({behavior:'smooth'})"><span>⭐</span> المميزة</button>
     <button type="button" class="toolbar-link" onclick="document.getElementById('latestSection').scrollIntoView({behavior:'smooth'})"><span>🔥</span> الأحدث</button>
-    <button type="button" class="toolbar-link" onclick="document.getElementById('themesSection').scrollIntoView({behavior:'smooth'})"><span>🎨</span> الثيمات</button>
     <button type="button" class="toolbar-link" onclick="document.getElementById('quickCats').scrollIntoView({behavior:'smooth'})"><span>🎮</span> التصنيفات</button>
     <button type="button" class="toolbar-link" onclick="showFavorites()"><span>💗</span> المفضلة</button>
+    <button type="button" class="toolbar-link" id="themesButton" onclick="showThemes()"><span>🎨</span> الثيمات</button>
   </nav>
 </header>
 <section class="hero-brand" aria-label="متجر ألعاب بلايستيشن"><div class="hero-ps">PS4</div><div class="hero-caption">GREAT GAMES . ENDLESS FUN</div></section>
@@ -371,19 +373,6 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
       <button id="cancelEditBtn" class="secondary hidden" onclick="cancelEdit()">إلغاء التعديل</button>
     </div>
     <p id="adminMsg" class="status"></p>
-    <hr>
-    <h3>🎨 إدارة ثيمات الألعاب المجانية</h3>
-    <p class="status">الثيمات تظهر في قسم مستقل، وجميعها مجانية ولا تحتوي على طلب واتساب.</p>
-    <input id="themeName" placeholder="اسم الثيم">
-    <label for="themeImageFile">صورة الثيم</label>
-    <input id="themeImageFile" type="file" accept="image/*">
-    <img id="themeImagePreview" class="hidden" alt="معاينة الثيم">
-    <p id="themeImageStatus" class="status">اختر صورة الثيم. عند التعديل اترك الصورة فارغة للاحتفاظ بالصورة الحالية.</p>
-    <div class="form-actions">
-      <button type="button" id="saveThemeBtn" onclick="saveTheme()">إضافة ثيم مجاني</button>
-      <button type="button" id="cancelThemeBtn" class="secondary hidden" onclick="cancelThemeEdit()">إلغاء التعديل</button>
-    </div>
-    <p id="themeAdminMsg" class="status"></p>
   </section>
 
   <section class="panel stats-panel hidden" id="statsPanel">
@@ -392,25 +381,6 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
       <div><strong id="statCategories">0</strong><span>التصنيفات</span></div>
       <div><strong id="statClicks">0</strong><span>طلبات واتساب التي بدأت من هذا الجهاز</span></div>
     </div>
-  </section>
-  <section id="adminAnalytics" class="panel hidden">
-    <h3>📊 إحصائيات المتجر</h3>
-    <div class="stats-grid">
-      <div><strong id="visitTotal">0</strong><span>كل الزيارات</span></div>
-      <div><strong id="visitToday">0</strong><span>زيارات اليوم</span></div>
-      <div><strong id="visitWeek">0</strong><span>آخر 7 أيام</span></div>
-      <div><strong id="visitMonth">0</strong><span>آخر 30 يوماً</span></div>
-      <div><strong id="viewTotal">0</strong><span>مشاهدات الألعاب</span></div>
-      <div><strong id="orderTotal">0</strong><span>نقرات الطلب</span></div>
-    </div>
-    <h4>الأكثر مشاهدة</h4><div id="topViewed" class="admin-ranking"></div>
-    <h4>الأكثر طلباً عبر واتساب</h4><div id="topOrdered" class="admin-ranking"></div>
-    <h4>أحدث الألعاب</h4><div id="adminLatest" class="admin-ranking"></div>
-    <button type="button" onclick="exportGamesCSV()">تصدير الألعاب CSV</button>
-  </section>
-  <section id="themesSection" class="themes-section">
-    <div class="section-head"><h2>🎨 ثيمات الألعاب المجانية</h2><span class="count">مجانية للجميع</span></div>
-    <div id="themesGrid" class="themes-grid"><div class="empty">جارٍ تحميل الثيمات...</div></div>
   </section>
   <section id="featuredSection" class="store-section hidden">
     <div class="section-head"><h2>⭐ ألعاب مميزة</h2><span class="count">اختيارات المتجر</span></div>
@@ -454,6 +424,21 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
     </div>
   </div>
   <div id="games"><div class="empty">جارٍ تحميل الألعاب...</div></div>
+
+  <section id="themesPage" class="panel">
+    <div class="section-head"><h2>🎨 مكتبة الثيمات</h2><span class="count">جميع الثيمات - مجانية</span></div>
+    <button type="button" class="secondary" onclick="showGames()">↩ الرجوع إلى قائمة الألعاب</button>
+    <div id="themesGrid" class="themes-grid"><div class="empty">جارٍ تحميل الثيمات...</div></div>
+    <section id="themeAdmin" class="panel theme-admin hidden">
+      <h3>إضافة ثيم جديد</h3>
+      <input id="themeName" placeholder="اسم الثيم">
+      <label for="themeImage">اختر صورة الثيم من الهاتف</label>
+      <input id="themeImage" type="file" accept="image/*">
+      <img id="themeImagePreview" class="hidden" alt="معاينة الثيم" style="max-width:180px;border-radius:10px;margin-top:8px">
+      <p id="themeStatus" class="status">السعر مجاني وثابت لجميع الثيمات.</p>
+      <button type="button" id="saveThemeBtn" onclick="saveTheme()">حفظ الثيم</button>
+    </section>
+  </section>
 </main>
 
 <div id="preview" class="hidden" onclick="closePreview()">
@@ -465,14 +450,6 @@ footer{border-top:2px solid #087bea;background:#031127;color:#a9d9ff;padding:18p
   </div>
 </div>
 
-<div id="qrLargeOverlay" class="qr-large-overlay hidden" onclick="closeLargeQR()">
-  <div class="qr-large-card" onclick="event.stopPropagation()">
-    <div id="largeQr"></div>
-    <button type="button" onclick="closeLargeQR()">إغلاق</button>
-  </div>
-</div>
-<div id="shareMsg" class="hidden" aria-live="polite"></div>
-<div id="startupNotice" role="alert" aria-live="polite"></div>
 <footer>
   <strong>MUSTAFA PS4 STORE ©</strong>
   ألعابك المفضلة في مكان واحد
@@ -490,38 +467,16 @@ const firebaseConfig = {
   measurementId: "G-S7TG8XHK4X"
 };
 
-let auth = null;
-let db = null;
-function showStartupError(message){
-  const box=document.getElementById("startupNotice");
-  if(!box)return;
-  box.innerHTML="";
-  const text=document.createElement("div");text.textContent=message;
-  const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.onclick=()=>location.reload();
-  box.append(text,retry);box.style.display="block";
-}
-try{
-  if(!window.firebase) throw new Error("تعذر تحميل مكتبات Firebase. تحقق من الإنترنت ثم أعد المحاولة.");
-  firebase.initializeApp(firebaseConfig);
-  auth=firebase.auth();
-  db=firebase.firestore();
-}catch(initError){
-  console.error("Firebase initialization failed",initError);
-  showStartupError("تعذر تشغيل المتجر حالياً. تحقق من الاتصال بالإنترنت ثم اضغط إعادة المحاولة.");
-}
+firebase.initializeApp(firebaseConfig);
 document.addEventListener("DOMContentLoaded",initStoreQR);
-window.addEventListener("error",event=>{
-  console.error("Store runtime error",event.error||event.message);
-  showStartupError("حدث خطأ أثناء تشغيل المتجر. أعد تحميل الصفحة، وإذا تكررت المشكلة أبلغ الإدارة.");
-});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
 const ADMIN = "rainkiller901@gmail.com";
 const WA = "9647807163715";
 let games = [];
 let themes = [];
 let selectedThemeImage = "";
-let editingThemeId = null;
-let editingThemeOriginalImage = "";
-let themesUnsubscribe = null;
 let selectedImage = "";
 let editingGameId = null;
 let editingOriginalImage = "";
@@ -537,7 +492,6 @@ let eventsLoaded = false;
 let eventsUnsubscribe = null;
 function recordStoreEvent(type, gameId=""){
   try{
-    if(!db || !window.firebase)return;
     const payload={type:type,gameId:String(gameId||""),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
     db.collection(EVENTS).add(payload).catch(err=>console.warn("تعذر تسجيل الإحصائية",err));
   }catch(e){console.warn(e);}
@@ -683,125 +637,40 @@ async function login(){
 }
 async function logout(){if(eventsUnsubscribe){eventsUnsubscribe();eventsUnsubscribe=null;}await auth.signOut();}
 
-if(auth && db) auth.onAuthStateChanged(user=>{
+auth.onAuthStateChanged(user=>{
   const isAdmin=!!user && user.email===ADMIN;
   document.getElementById("admin").classList.toggle("hidden",!isAdmin);
+  document.getElementById("themeAdmin").classList.toggle("hidden",!isAdmin);
+  renderThemes();
   document.getElementById("statsPanel").classList.toggle("hidden",!isAdmin);
   document.getElementById("adminAnalytics").classList.toggle("hidden",!isAdmin);
   if(isAdmin)loadAdminAnalytics();
   document.getElementById("logoutBtn").classList.toggle("hidden",!isAdmin);
   if(!isAdmin) document.getElementById("login").classList.add("hidden");
   renderGames();
-  renderThemes();
 });
-if(db) loadThemes();
 
-let gamesSnapshotReceived=false;
-const gamesLoadTimer=setTimeout(()=>{
-  if(!gamesSnapshotReceived)showStartupError("ما زال تحميل الألعاب يستغرق وقتاً. تحقق من الإنترنت، ويمكنك إعادة المحاولة.");
-},12000);
-if(db) db.collection("Games").onSnapshot(snapshot=>{
-  gamesSnapshotReceived=true;clearTimeout(gamesLoadTimer);
-  const notice=document.getElementById("startupNotice");if(notice)notice.style.display="none";
+db.collection("Games").onSnapshot(snapshot=>{
   games=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
   // الترتيب اليدوي أولاً، ثم الأحدث للألعاب التي لم يُحدد ترتيبها.
   sortGames();
   renderGames();
 },error=>{
-  document.getElementById("games").innerHTML='<div class="empty status-error">تعذر تحميل الألعاب. تحقق من الاتصال ثم أعد المحاولة.</div><button type="button" onclick="location.reload()">إعادة المحاولة</button>';
-  showStartupError("تعذر تحميل بيانات الألعاب من Firebase. تحقق من الإنترنت ثم أعد المحاولة.");
+  document.getElementById("games").innerHTML='<div class="empty status-error">تعذر تحميل الألعاب. تحقق من الاتصال ثم أعد تحميل الصفحة.</div>';
 });
 
-function loadThemes(){
-  if(!db || themesUnsubscribe)return;
-  themesUnsubscribe=db.collection("Themes").orderBy("sortOrder","asc").onSnapshot(snapshot=>{
-    themes=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-    renderThemes();
-  },error=>{
-    console.warn("تعذر تحميل الثيمات",error);
-    document.getElementById("themesGrid").innerHTML='<div class="empty">تعذر تحميل الثيمات حالياً. حاول تحديث الصفحة.</div>';
+db.collection("Themes").onSnapshot(snapshot=>{
+  themes=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  themes.sort((a,b)=>{
+    const ta=a.createdAt?.toMillis?.() || (a.createdAt?.seconds ? a.createdAt.seconds*1000 : 0);
+    const tb=b.createdAt?.toMillis?.() || (b.createdAt?.seconds ? b.createdAt.seconds*1000 : 0);
+    return tb-ta;
   });
-}
-function renderThemes(){
+  renderThemes();
+},error=>{
   const grid=document.getElementById("themesGrid");
-  if(!grid)return;
-  grid.innerHTML="";
-  if(!themes.length){grid.innerHTML='<div class="empty">لا توجد ثيمات مضافة حالياً.</div>';return;}
-  themes.forEach(theme=>{
-    const card=document.createElement("article");card.className="theme-card";
-    const img=document.createElement("img");img.src=theme.imageUrl||"";img.alt=theme.name||"ثيم مجاني";img.loading="lazy"; img.decoding="async";img.decoding="async";
-    const name=document.createElement("h3");name.textContent=theme.name||"ثيم";
-    const free=document.createElement("span");free.className="theme-free";free.textContent="مجاني";
-    card.append(img,name,free);
-    if(auth?.currentUser?.email===ADMIN){
-      const actions=document.createElement("div");actions.className="theme-admin-actions";
-      const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.onclick=()=>startThemeEdit(theme);
-      const del=document.createElement("button");del.type="button";del.className="delete-btn";del.textContent="حذف";del.onclick=()=>deleteTheme(theme.id);
-      actions.append(edit,del);card.append(actions);
-    }
-    grid.append(card);
-  });
-}
-function startThemeEdit(theme){
-  if(auth?.currentUser?.email!==ADMIN)return;
-  editingThemeId=theme.id;editingThemeOriginalImage=theme.imageUrl||"";selectedThemeImage="";
-  document.getElementById("themeName").value=theme.name||"";
-  document.getElementById("themeImageFile").value="";
-  const preview=document.getElementById("themeImagePreview");
-  if(editingThemeOriginalImage){preview.src=editingThemeOriginalImage;preview.classList.remove("hidden");}else preview.classList.add("hidden");
-  document.getElementById("saveThemeBtn").textContent="حفظ تعديل الثيم";
-  document.getElementById("cancelThemeBtn").classList.remove("hidden");
-  document.getElementById("themeImageStatus").textContent="اترك الصورة فارغة للاحتفاظ بالصورة الحالية.";
-  document.getElementById("themeAdminMsg").textContent="";
-  document.getElementById("admin").scrollIntoView({behavior:"smooth",block:"start"});
-}
-function cancelThemeEdit(){
-  editingThemeId=null;editingThemeOriginalImage="";selectedThemeImage="";
-  document.getElementById("themeName").value="";
-  document.getElementById("themeImageFile").value="";
-  document.getElementById("themeImagePreview").classList.add("hidden");
-  document.getElementById("saveThemeBtn").textContent="إضافة ثيم مجاني";
-  document.getElementById("cancelThemeBtn").classList.add("hidden");
-  document.getElementById("themeImageStatus").textContent="اختر صورة الثيم.";
-  document.getElementById("themeAdminMsg").textContent="";
-}
-document.getElementById("themeImageFile").addEventListener("change",async event=>{
-  const file=event.target.files?.[0];if(!file)return;
-  const msg=document.getElementById("themeImageStatus");msg.textContent="جارٍ ضغط صورة الثيم...";
-  try{
-    const data=await compressImage(file);
-    if(data.length>550000)throw new Error("الصورة كبيرة جداً، اختر صورة أخرى.");
-    selectedThemeImage=data;
-    const preview=document.getElementById("themeImagePreview");preview.src=data;preview.classList.remove("hidden");
-    msg.textContent="تم تجهيز صورة الثيم.";
-  }catch(error){selectedThemeImage="";msg.textContent=error.message;}
+  if(grid)grid.innerHTML='<div class="empty">تعذر تحميل الثيمات. تحقق من الاتصال.</div>';
 });
-async function saveTheme(){
-  const msg=document.getElementById("themeAdminMsg");
-  const name=document.getElementById("themeName").value.trim();
-  if(auth?.currentUser?.email!==ADMIN){msg.textContent="غير مصرح لك.";return;}
-  if(!name){msg.textContent="اكتب اسم الثيم.";return;}
-  if(!editingThemeId&&!selectedThemeImage){msg.textContent="اختر صورة للثيم الجديد.";return;}
-  const button=document.getElementById("saveThemeBtn");button.disabled=true;msg.textContent="جارٍ الحفظ...";
-  try{
-    if(editingThemeId){
-      const data={name:name};
-      if(selectedThemeImage)data.imageUrl=selectedThemeImage;
-      await db.collection("Themes").doc(editingThemeId).update(data);
-      cancelThemeEdit();msg.textContent="تم تعديل الثيم.";
-    }else{
-      await db.collection("Themes").add({name:name,imageUrl:selectedThemeImage,sortOrder:themes.length+1,createdAt:firebase.firestore.FieldValue.serverTimestamp(),free:true});
-      cancelThemeEdit();msg.textContent="تمت إضافة الثيم المجاني.";
-    }
-  }catch(error){msg.textContent="تعذر حفظ الثيم: "+error.message;}
-  finally{button.disabled=false;}
-}
-async function deleteTheme(id){
-  if(auth?.currentUser?.email!==ADMIN)return;
-  if(!confirm("هل تريد حذف هذا الثيم؟"))return;
-  try{await db.collection("Themes").doc(id).delete();}
-  catch(error){alert("تعذر حذف الثيم: "+error.message);}
-}
 
 function gameTime(game){
   return game.createdAt?.toMillis?.() ||
@@ -852,7 +721,7 @@ function renderExtras(){
     el.innerHTML="";
     items.forEach(g=>{
       const card=document.createElement("div"); card.className="mini-game";
-      const img=document.createElement("img"); img.src=g.imageUrl||""; img.alt=g.name||""; img.loading="lazy"; img.decoding="async";
+      const img=document.createElement("img"); img.src=g.imageUrl||""; img.alt=g.name||"";
       const name=document.createElement("strong"); name.textContent=g.name||"لعبة";
       card.append(img,name); card.onclick=()=>openGamePreview(g.id); el.append(card);
     });
@@ -869,6 +738,73 @@ function renderExtras(){
   document.getElementById("adminAnalytics").classList.toggle("hidden",auth.currentUser?.email!==ADMIN);
   if(eventsLoaded)renderAdminAnalytics();
 }
+function showThemes(){
+  document.body.classList.add("themes-mode");
+  renderThemes();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showGames(){
+  document.body.classList.remove("themes-mode");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById("themeImage").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const status=document.getElementById("themeStatus");
+  status.textContent="جارٍ تجهيز صورة الثيم...";
+  try{
+    const data=await compressImage(file);
+    if(data.length>550000)throw new Error("الصورة كبيرة جداً، اختر صورة أخرى.");
+    selectedThemeImage=data;
+    const preview=document.getElementById("themeImagePreview");
+    preview.src=data;preview.classList.remove("hidden");
+    status.textContent="تم تجهيز الصورة. السعر مجاني.";
+  }catch(err){selectedThemeImage="";status.textContent=err.message;}
+});
+
+async function saveTheme(){
+  const msg=document.getElementById("themeStatus");
+  const name=document.getElementById("themeName").value.trim();
+  if(auth.currentUser?.email!==ADMIN){msg.textContent="غير مصرح لك.";return;}
+  if(!name){msg.textContent="اكتب اسم الثيم.";return;}
+  if(!selectedThemeImage){msg.textContent="اختر صورة الثيم.";return;}
+  const btn=document.getElementById("saveThemeBtn");btn.disabled=true;msg.textContent="جارٍ حفظ الثيم...";
+  try{
+    await db.collection("Themes").add({name,imageUrl:selectedThemeImage,price:"مجاني",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById("themeName").value="";
+    document.getElementById("themeImage").value="";
+    document.getElementById("themeImagePreview").classList.add("hidden");
+    selectedThemeImage="";msg.textContent="تمت إضافة الثيم بنجاح.";
+  }catch(err){msg.textContent="تعذر حفظ الثيم: "+err.message;}
+  finally{btn.disabled=false;}
+}
+
+async function deleteTheme(id){
+  if(auth.currentUser?.email!==ADMIN)return;
+  if(!confirm("هل تريد حذف هذا الثيم؟"))return;
+  try{await db.collection("Themes").doc(id).delete();}
+  catch(err){alert("تعذر حذف الثيم: "+err.message);}
+}
+
+function renderThemes(){
+  const grid=document.getElementById("themesGrid");
+  if(!grid)return;
+  const isAdmin=auth.currentUser?.email===ADMIN;
+  document.getElementById("themeAdmin").classList.toggle("hidden",!isAdmin);
+  grid.innerHTML="";
+  if(!themes.length){grid.innerHTML='<div class="empty">لا توجد ثيمات حالياً.</div>';return;}
+  themes.forEach(theme=>{
+    const card=document.createElement("article");card.className="theme-card";
+    const img=document.createElement("img");img.src=theme.imageUrl||"";img.alt=theme.name||"ثيم";img.loading="lazy";
+    const title=document.createElement("h3");title.textContent=theme.name||"ثيم";
+    const price=document.createElement("div");price.className="theme-price";price.textContent="مجاني";
+    card.append(img,title,price);
+    if(isAdmin){const del=document.createElement("button");del.type="button";del.className="delete-btn";del.textContent="حذف الثيم";del.onclick=()=>deleteTheme(theme.id);card.append(del);}
+    grid.append(card);
+  });
+}
+
 function getSelectedGameTags(){
   return [...document.querySelectorAll('#gameTags input[type="checkbox"]:checked')].map(input=>input.value);
 }
@@ -904,7 +840,7 @@ function renderGames(){
     const g=item.game, number=item.number;
     const card=document.createElement("article"); card.className="game";
     if(g.badge){const badge=document.createElement("span");badge.className="game-badge";badge.textContent=g.badge;card.append(badge);}
-    const img=document.createElement("img"); img.className="cover"; img.src=g.imageUrl||""; img.alt=g.name||"غلاف لعبة"; img.loading="lazy"; img.decoding="async"; img.decoding="async";
+    const img=document.createElement("img"); img.className="cover"; img.src=g.imageUrl||""; img.alt=g.name||"غلاف لعبة"; img.loading="lazy";
     img.onclick=()=>openGamePreview(g.id);
     const title=document.createElement("h3"); title.textContent=g.name||"لعبة";
     if(Array.isArray(g.tags)&&g.tags.length){
